@@ -1,5 +1,7 @@
 # МДК.01.02 — поддержка и тестирование программных модулей
 
+Код и материалы обеих практических работ в GitHub: https://github.com/dreizziq/hexly-development-modules-i/tree/main/09-mdk-01-02-testing
+
 ## Практическая работа №1 — Postman
 
 Импортируйте `postman/registration-cart.collection.json` и `postman/e-commerce-local.environment.json`. В Postman выберите `E-commerce - Local`; `baseUrl` задан как `http://localhost:3000/api`. Запустите папку `Registration & Cart` с одной итерацией. Скрипты сохраняют переменные и пишут результаты в Console; `pm.test` не используется.
