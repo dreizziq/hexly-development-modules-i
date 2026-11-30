@@ -1,4 +1,5 @@
 "use client";
 import {useState} from "react";
-type Product={id:number;name:string;price:number};
-export default function ProductGrid({products}:{products:Product[]}){const [cart,setCart]=useState<number[]>([]);return <><p>В корзине: {cart.length}</p><div className="grid">{products.map(p=><article className="card" key={p.id}><h2>{p.name}</h2><p>{p.price.toLocaleString("ru-RU")} ₽</p><button className="button" onClick={()=>setCart([...cart,p.id])}>В корзину</button></article>)}</div></>}
+import ProductCard from "@/components/ProductCard";
+import type { Product } from "@/data/products";
+export default function ProductGrid({products}:{products:Product[]}){const [cartCount,setCartCount]=useState(0);return <><p className="mb-5 text-sm text-slate-500">В корзине: {cartCount}</p><div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">{products.map(product=><ProductCard key={product.id} product={product} onAdd={()=>setCartCount(cartCount+1)}/>)}</div><div className="mt-10 flex justify-center"><button className="rounded-full bg-[#17233d] px-10 py-4 font-semibold uppercase text-white transition-colors hover:bg-[#334563]">Смотреть всю коллекцию</button></div></>}
