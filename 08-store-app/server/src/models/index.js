@@ -1,0 +1,10 @@
+import { Sequelize, DataTypes } from "sequelize";
+export const sequelize=new Sequelize(process.env.DATABASE_URL,{dialect:"postgres",logging:false});
+export const User=sequelize.define("User",{login:{type:DataTypes.STRING,unique:true,allowNull:false},fullName:{type:DataTypes.STRING,allowNull:false},role:{type:DataTypes.ENUM("client","manager","admin"),defaultValue:"client"}});
+export const Category=sequelize.define("Category",{name:{type:DataTypes.STRING,allowNull:false,unique:true}});
+export const Product=sequelize.define("Product",{name:{type:DataTypes.STRING,allowNull:false},manufacturer:{type:DataTypes.STRING,defaultValue:""},composition:{type:DataTypes.STRING,defaultValue:""},description:{type:DataTypes.TEXT,defaultValue:""},price:{type:DataTypes.DECIMAL(10,2),allowNull:false},image:{type:DataTypes.STRING,defaultValue:"/picture.png"},stock:{type:DataTypes.INTEGER,allowNull:false,defaultValue:0}});
+export const Order=sequelize.define("Order",{status:{type:DataTypes.ENUM("new","processing","completed","cancelled"),defaultValue:"new"},total:{type:DataTypes.DECIMAL(10,2),allowNull:false},discountPercent:{type:DataTypes.INTEGER,defaultValue:0}});
+export const OrderItem=sequelize.define("OrderItem",{quantity:{type:DataTypes.INTEGER,allowNull:false},price:{type:DataTypes.DECIMAL(10,2),allowNull:false}});
+Category.hasMany(Product,{foreignKey:{allowNull:false}});Product.belongsTo(Category);
+User.hasMany(Order,{foreignKey:{allowNull:false}});Order.belongsTo(User);
+Order.belongsToMany(Product,{through:OrderItem});Product.belongsToMany(Order,{through:OrderItem});

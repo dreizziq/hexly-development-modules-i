@@ -1,0 +1,2 @@
+const BASE=import.meta.env.VITE_API_URL||"http://localhost:5000/api";
+export async function api(path,{user, ...options}={}){const response=await fetch(`${BASE}${path}`,{...options,headers:{"Content-Type":"application/json",...(user?{"x-user-id":user.id}:{}),...options?.headers}});const data=response.status===204?null:await response.json().catch(()=>({message:"Некорректный ответ сервера"}));if(!response.ok)throw new Error(data?.message||`Ошибка ${response.status}`);return data;}

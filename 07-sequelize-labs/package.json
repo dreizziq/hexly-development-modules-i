@@ -1,0 +1,1 @@
+{"name":"sequelize-learning-labs","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node src/index.js","seed":"node src/seed.js"},"dependencies":{"sequelize":"^6.37.5","sqlite3":"^5.1.7"}}
