@@ -1,0 +1,15 @@
+{
+  "id": "388dd297-0d02-45ba-a214-2635f8733007",
+  "name": "E-commerce - Local",
+  "values": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api", "type": "default", "enabled": true },
+    { "key": "token", "value": "", "type": "secret", "enabled": true },
+    { "key": "customerToken", "value": "", "type": "secret", "enabled": true },
+    { "key": "newUserEmail", "value": "", "type": "default", "enabled": true },
+    { "key": "cartItemId", "value": "", "type": "default", "enabled": true },
+    { "key": "cartProductId", "value": "", "type": "default", "enabled": true },
+    { "key": "expectedSubtotal", "value": "", "type": "default", "enabled": true }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_using": "Postman/11"
+}

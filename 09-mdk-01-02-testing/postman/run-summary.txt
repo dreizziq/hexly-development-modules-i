@@ -1,0 +1,9 @@
+Postman/Newman run summary
+Collection: Registration & Cart
+Requests completed: 8/8
+Expected HTTP statuses: 201, 200, 201, 200, 200, 200, 204, 200
+Collection script checks: 8
+Failures: 0
+Assertions: 0 (the assignment explicitly prohibits pm.test)
+Cart after quantity update: subtotal 324950
+Cart after delete: 0 items, total 0

@@ -1,0 +1,53 @@
+{
+  "info": {
+    "_postman_id": "bfef24dc-8db7-48d0-a6cf-6527445f8109",
+    "name": "Registration & Cart",
+    "description": "Eight sequential requests for the Moodle practical. Scripts only save variables and log values; there are no pm.test assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Register new user",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.variables.set('generatedEmail', `student.${Date.now()}@example.com`);"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["var data = pm.response.json();", "pm.environment.set('newUserEmail', data.user.email);", "pm.environment.set('customerToken', data.token);", "console.log('Registered user:', data.user.id, data.user.email);"] } }
+      ],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{generatedEmail}}\",\n  \"password\": \"Student123!\",\n  \"full_name\": \"Postman Student\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/register" }
+    },
+    {
+      "name": "2. Login as new user",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var data = pm.response.json();", "pm.environment.set('customerToken', data.token);", "console.log('Logged in:', data.user.email, data.user.role);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{newUserEmail}}\",\n  \"password\": \"Student123!\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/login" }
+    },
+    {
+      "name": "3. Add to cart",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var item = pm.response.json();", "pm.environment.set('cartItemId', item.id);", "pm.environment.set('cartProductId', item.product_id);", "console.log('Cart item:', item.id, 'product:', item.product_id, 'quantity:', item.quantity);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1,\n  \"quantity\": 2\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart" }
+    },
+    {
+      "name": "4. Get cart (check subtotal)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var data = pm.response.json();", "var item = data.items[0];", "var expectedSubtotal = Number(item.price) * Number(item.quantity);", "pm.environment.set('expectedSubtotal', expectedSubtotal);", "console.log('price:', item.price, 'quantity:', item.quantity, 'subtotal:', item.subtotal, 'total:', data.total, 'expectedSubtotal:', expectedSubtotal);"] } }],
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/cart" }
+    },
+    {
+      "name": "5. Update cart quantity",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var item = pm.response.json();", "console.log('Updated item:', item.id, 'quantity:', item.quantity);"] } }],
+      "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"quantity\": 5\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart/{{cartItemId}}" }
+    },
+    {
+      "name": "6. Get cart (check new total)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var data = pm.response.json();", "var item = data.items[0];", "var expectedSubtotal = Number(item.price) * Number(item.quantity);", "console.log('price:', item.price, 'quantity:', item.quantity, 'subtotal:', item.subtotal, 'total:', data.total, 'expectedSubtotal:', expectedSubtotal);"] } }],
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/cart" }
+    },
+    {
+      "name": "7. Delete cart item",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["console.log('Delete response:', pm.response.code, pm.response.text());", "pm.environment.unset('cartItemId');"] } }],
+      "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/cart/{{cartItemId}}" }
+    },
+    {
+      "name": "8. Get cart (must be empty)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["var data = pm.response.json();", "console.log('items:', data.items.length, 'total:', data.total);", "pm.environment.unset('customerToken');", "pm.environment.unset('newUserEmail');", "pm.environment.unset('cartProductId');", "pm.environment.unset('expectedSubtotal');"] } }],
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/cart" }
+    }
+  ]
+}
