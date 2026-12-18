@@ -8,7 +8,8 @@
   toggle.textContent='Page Lens';info.textContent=stats.words+' слов · '+stats.minutes+' мин · '+stats.headings+' заголовков · '+stats.external+' внешних ссылок · '+stats.noAlt+' изображений без alt';
   highlight.textContent='Подсветить заголовки';let active=false;const marks=new Map();
   function setHighlight(value){active=value;document.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(el=>{if(value){marks.set(el,el.style.outline);el.style.outline='2px solid #f59e0b';}else if(marks.has(el)){el.style.outline=marks.get(el);marks.delete(el);}});}
-  highlight.onclick=()=>setHighlight(!active);toggle.onclick=()=>body.hidden=!body.hidden;body.append(info,highlight);section.append(toggle,body);root.append(section);
+  highlight.onclick=async()=>{setHighlight(!active);await chrome.storage.local.set({highlight:active});};toggle.onclick=()=>body.hidden=!body.hidden;body.append(info,highlight);section.append(toggle,body);root.append(section);
   chrome.storage.local.get({highlight:false}).then(s=>setHighlight(s.highlight));
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.highlight)setHighlight(!!changes.highlight.newValue);});
   chrome.runtime.onMessage.addListener((msg,sender,reply)=>{if(msg.type==='stats'){reply(stats);}if(msg.type==='highlight'){setHighlight(msg.value);reply({ok:true});}});
 })();

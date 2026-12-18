@@ -1,0 +1,10 @@
+const request = require('supertest');
+const app = require('../src/app');
+const {User, Category, Product, Order, OrderItem, user, category, product, order, item, lifecycle} = require('./helpers');
+lifecycle();
+const api = () => request(app);
+test('filter inactive products', async () => {const c=await category(); await product(c.id); await Product.create({name:'Hidden',sku:'hidden',price:1,stock:1,categoryId:c.id,active:false}); const r=await api().get('/api/products?active=false').expect(200); expect(r.body.data).toHaveLength(1); expect(r.body.data[0].active).toBe(false);});
+test('filter products by category slug', async () => {const a=await category(), b=await category(2); await product(a.id); await product(a.id,2); await product(b.id,3); const r=await api().get('/api/products?category=category-1').expect(200); expect(r.body.data).toHaveLength(2); expect(r.body.data[0].category.slug).toBe('category-1');});
+test('get product with category', async () => {const c=await category(), p=await product(c.id); const r=await api().get('/api/products/'+p.id).expect(200); expect(r.body.data.category.name).toBe(c.name);});
+test('unknown product returns 404', async () => {await api().get('/api/products/99999').expect(404);});
+test('duplicate SKU conflicts', async () => {const c=await category(); await product(c.id); await api().post('/api/products').send({name:'Other',sku:'SKU-1',price:1,stock:1,categoryId:c.id}).expect(409);});

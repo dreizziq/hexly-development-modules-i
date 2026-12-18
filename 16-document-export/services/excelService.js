@@ -8,6 +8,11 @@ async function makeExcel(orders,res){
   sheet.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};sheet.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F2937'}};
   sheet.eachRow(r=>r.eachCell(c=>{c.border={bottom:{style:'thin'}}}));sheet.getColumn(4).numFmt=sheet.getColumn(5).numFmt='#,##0.00 "₽"';sheet.autoFilter='A1:E'+end;autoFitColumns(sheet);
   const summary=wb.addWorksheet('Сводка');summary.addRows([['Заказ','Статус'],...orders.map(o=>[o.id,o.status])]);
+  summary.getCell('A'+(orders.length+2)).value='Количество заказов';
+  summary.getCell('B'+(orders.length+2)).value={formula:'COUNTA(A2:A'+(orders.length+1)+')',result:orders.length};
+  summary.getCell('A'+(orders.length+3)).value='Итого';
+  summary.getCell('B'+(orders.length+3)).value={formula:"'Отчёт по заказам'!E"+(end+1),result:orders.reduce((s,o)=>s+o.items.reduce((v,i)=>v+i.qty*i.price,0),0)};
+  summary.getRow(1).font={bold:true};summary.getColumn(1).width=24;summary.getColumn(2).width=18;
   await wb.xlsx.write(res);res.end();
 }
 module.exports={makeExcel,autoFitColumns};

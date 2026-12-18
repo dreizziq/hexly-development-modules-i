@@ -1,0 +1,12 @@
+const request = require('supertest');
+const app = require('../src/app');
+const {User, Category, Product, Order, OrderItem, user, category, product, order, item, lifecycle} = require('./helpers');
+lifecycle();
+const api = () => request(app);
+test('order reserves stock and calculates total', async () => {const u=await user(), c=await category(), p=await product(c.id); const r=await api().post('/api/orders').send({userId:u.id,items:[{productId:p.id,quantity:3}]}).expect(201); expect(r.body.data.status).toBe('pending'); expect(Number(r.body.data.totalAmount)).toBe(60); expect(r.body.data.items).toHaveLength(1); expect((await p.reload()).stock).toBe(7);});
+test('unknown user rolls back order', async () => {const c=await category(), p=await product(c.id); await api().post('/api/orders').send({userId:99999,items:[{productId:p.id,quantity:1}]}).expect(400); expect(await Order.count()).toBe(0); expect(await OrderItem.count()).toBe(0);});
+test('unknown second product rolls back stock and order', async () => {const u=await user(), c=await category(), p=await product(c.id); await api().post('/api/orders').send({userId:u.id,items:[{productId:p.id,quantity:2},{productId:99999,quantity:1}]}).expect(400); expect(await Order.count()).toBe(0); expect(await OrderItem.count()).toBe(0); expect((await p.reload()).stock).toBe(10);});
+test('get full order', async () => {const u=await user(), c=await category(), p=await product(c.id), o=await order(u.id); await item(o.id,p.id); const r=await api().get('/api/orders/'+o.id).expect(200); expect(r.body.data.user.email).toBe(u.email); expect(r.body.data.items[0].product.sku).toBe(p.sku);});
+test('delete order cascades items only', async () => {const u=await user(), c=await category(), p=await product(c.id), o=await order(u.id); await item(o.id,p.id); await api().delete('/api/orders/'+o.id).expect(204); expect(await Order.count()).toBe(0); expect(await OrderItem.count()).toBe(0); expect(await Product.count()).toBe(1);});
+test('missing userId rejected', async () => {const c=await category(), p=await product(c.id); await api().post('/api/orders').send({items:[{productId:p.id,quantity:1}]}).expect(400);});
+test('insufficient stock leaves database unchanged', async () => {const u=await user(), c=await category(), p=await product(c.id); await api().post('/api/orders').send({userId:u.id,items:[{productId:p.id,quantity:11}]}).expect(400); expect((await p.reload()).stock).toBe(10); expect(await Order.count()).toBe(0);});

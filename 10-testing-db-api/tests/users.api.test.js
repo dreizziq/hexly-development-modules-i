@@ -1,0 +1,10 @@
+const request = require('supertest');
+const app = require('../src/app');
+const {User, Category, Product, Order, OrderItem, user, category, product, order, item, lifecycle} = require('./helpers');
+lifecycle();
+const api = () => request(app);
+test('create default customer', async () => {const r=await api().post('/api/users').send({name:'Ann',email:'ann@example.com'}).expect(201); expect(r.body).toMatchObject({success:true,data:{role:'customer'}});});
+test('create admin', async () => {const r=await api().post('/api/users').send({name:'Ann',email:'ann@example.com',role:'admin'}).expect(201); expect(r.body.data.role).toBe('admin');});
+test('get user with orders and items', async () => {const u=await user(), c=await category(), p=await product(c.id), o=await order(u.id); await item(o.id,p.id); const r=await api().get('/api/users/'+u.id).expect(200); expect(r.body.data.orders[0].items).toHaveLength(1);});
+test('unknown user returns 404', async () => {const r=await api().get('/api/users/99999').expect(404); expect(r.body.success).toBe(false);});
+test('delete user', async () => {const u=await user(); await api().delete('/api/users/'+u.id).expect(204); expect(await User.findByPk(u.id)).toBeNull();});
