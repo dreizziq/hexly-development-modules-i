@@ -1,0 +1,13 @@
+const {test,expect}=require('@playwright/test');
+const {BooksPage}=require('../pages/BooksPage'), {BookPage}=require('../pages/BookPage'), {NewBookPage}=require('../pages/NewBookPage');
+const {mockBooksList,mockBooksListError,mockBook,mockCreateBookSuccess}=require('./mocks');
+const a={id:1,title:'Clean Code',author:'Robert Martin',year:2008}, b={id:2,title:'DDD',author:'Eric Evans',year:2003};
+test('empty list',async({page:p})=>{await mockBooksList(p,[]); const x=new BooksPage(p); await x.goto(); await expect(x.empty).toBeVisible(); await expect(x.items).toHaveCount(0); await expect(x.error).toBeHidden(); await expect(x.loading).toBeHidden();});
+test('two cards',async({page:p})=>{await mockBooksList(p,[a,b]); const x=new BooksPage(p); await x.goto(); await expect(x.items).toHaveCount(2); await expect(x.itemByTitle(a.title)).toContainText('Robert Martin'); await expect(x.itemByTitle(a.title)).toContainText('2008'); await expect(x.itemByTitle(b.title).getByTestId('book-link')).toHaveAttribute('href','/book.html?id=2');});
+test('server error',async({page:p})=>{await mockBooksListError(p,500); const x=new BooksPage(p); await x.goto(); await expect(x.error).toHaveText('Не удалось загрузить книги'); await expect(x.items).toHaveCount(0); await expect(x.loading).toBeHidden();});
+test('open book',async({page:p})=>{await mockBooksList(p,[b]); await mockBook(p,b); const x=new BooksPage(p); await x.goto(); await x.openBook('DDD'); await expect(p).toHaveURL(/\/book\.html\?id=2$/);});
+test('book details',async({page:p})=>{await mockBook(p,a); const x=new BookPage(p); await x.goto(1); await expect(x.title).toHaveText(a.title); await expect(x.author).toHaveText(a.author); await expect(x.year).toHaveText('2008'); await expect(x.content).toBeVisible(); await expect(x.loading).toBeHidden(); await expect(x.error).toBeHidden();});
+test('missing year',async({page:p})=>{await mockBook(p,{...a,year:null}); const x=new BookPage(p); await x.goto(1); await expect(x.year).toHaveText('—');});
+test('back to list',async({page:p})=>{await mockBook(p,a); await mockBooksList(p,[a]); const x=new BookPage(p); await x.goto(1); await x.backLink.click(); await expect(p).toHaveURL(/\/books\.html$/);});
+test('create redirects',async({page:p})=>{await mockCreateBookSuccess(p,b); const x=new NewBookPage(p); await x.goto(); await x.fill(b); await x.submitForm(); await expect(p).toHaveURL(/\/books\.html$/);});
+test('create sends numeric year',async({page:p})=>{await mockCreateBookSuccess(p,b); const x=new NewBookPage(p); await x.goto(); await x.fill(b); const req=p.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/books')); await x.submitForm(); expect((await req).postDataJSON()).toEqual({title:b.title,author:b.author,year:2003});});

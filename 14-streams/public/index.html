@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Файловый шлюз</title>
+<h1>Медиаплеер</h1><select id="media"></select><video id="player" controls width="480"></video>
+<h2>Архиватор</h2><form action="/api/archive" method="get" id="files"><button>Скачать ZIP</button></form>
+<script>
+fetch('/api/media').then(r=>r.json()).then(rows=>{for(const f of rows) media.add(new Option(f.name,f.name)); media.onchange=()=>player.src='/media/'+encodeURIComponent(media.value); if(media.value) media.onchange();});
+fetch('/api/files').then(r=>r.json()).then(rows=>{for(const f of rows){const l=document.createElement('label'), c=document.createElement('input');c.type='checkbox';c.name='files';c.value=f.name;l.append(c,f.name+' '+(f.size/1024).toFixed(1)+' КБ');files.prepend(l,document.createElement('br'));}});
+</script>

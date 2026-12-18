@@ -1,0 +1,1 @@
+{"name":"document-export","private":true,"scripts":{"start":"node server.js"},"dependencies":{"express":"^4.21.2","pdfkit":"^0.16.0","qrcode":"^1.5.4","exceljs":"^4.4.0"}}

@@ -8,3 +8,9 @@ coverage/
 *.sqlite3
 *.db
 uploads/
+**/test-results/
+**/playwright-report/
+**/data/*.sqlite*
+**/node_modules/
+**/uploads/
+**/tmp/

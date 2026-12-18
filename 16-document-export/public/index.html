@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Экспорт заказов</title><h1>Заказы</h1>
+<select id="status"><option value="">Все</option><option value="new">Новые</option><option value="paid">Оплаченные</option><option value="cancelled">Отменённые</option></select>
+<a id="excel">Экспорт в Excel</a><table><tbody id="rows"></tbody></table>
+<script>
+async function load(){const q=status.value?'?status='+status.value:'';excel.href='/api/orders/export/xlsx'+q;const data=await(await fetch('/api/orders'+q)).json();rows.replaceChildren();for(const o of data){const tr=document.createElement('tr');tr.append(document.createElement('td'));tr.firstChild.textContent=o.id+' '+o.status;for(const download of [false,true]){const a=document.createElement('a');a.href='/api/orders/'+o.id+'/pdf'+(download?'?download=1':'');a.target='_blank';a.textContent=download?' Скачать PDF':' Открыть PDF';const td=document.createElement('td');td.append(a);tr.append(td)}rows.append(tr)}}status.onchange=load;load();
+</script>

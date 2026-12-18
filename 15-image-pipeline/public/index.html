@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Галерея</title>
+<h1>Оптимизация изображений</h1>
+<form id="form"><input name="image" type="file" required><input name="watermark" maxlength="30" placeholder="Водяной знак"><label>Качество <input name="quality" type="range" min="30" max="95" value="80"></label><button>Загрузить</button></form>
+<p id="error" role="alert"></p><section id="gallery"></section>
+<script>
+async function load(){const rows=await (await fetch('/api/images')).json();gallery.replaceChildren();for(const r of rows){const a=document.createElement('a'),img=document.createElement('img'),p=document.createElement('p'),b=document.createElement('button');a.href=r.fullUrl;a.target='_blank';img.src=r.thumbUrl;a.append(img);p.textContent=r.originalFormat+' '+r.originalSize+' → '+r.finalSize+' байт, '+r.saving+'%';b.textContent='Удалить';b.onclick=async()=>{await fetch('/api/images/'+r.id,{method:'DELETE'});await load()};gallery.append(a,p,b);}}
+form.onsubmit=async e=>{e.preventDefault();error.textContent='';try{const r=await fetch('/api/images',{method:'POST',body:new FormData(form)});if(!r.ok) throw Error((await r.json()).error);form.reset();await load()}catch(e){error.textContent=e.message}};load();
+</script>
